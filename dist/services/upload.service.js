@@ -9,10 +9,13 @@ exports.decodeBase64Image = decodeBase64Image;
 exports.saveValidatedImage = saveValidatedImage;
 const node_crypto_1 = __importDefault(require("node:crypto"));
 const promises_1 = __importDefault(require("node:fs/promises"));
+const node_os_1 = __importDefault(require("node:os"));
 const node_path_1 = __importDefault(require("node:path"));
 const apiError_js_1 = require("../utils/apiError.js");
 exports.MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-exports.UPLOADS_DIR = node_path_1.default.resolve(process.cwd(), "uploads");
+exports.UPLOADS_DIR = process.env.VERCEL
+    ? node_path_1.default.join(node_os_1.default.tmpdir(), "accesspath-uploads")
+    : node_path_1.default.resolve(process.cwd(), "uploads");
 /**
  * Verifies image format strictly by file magic bytes (never trusts extensions or Content-Type).
  */

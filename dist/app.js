@@ -18,7 +18,10 @@ const error_middleware_js_1 = require("./middlewares/error.middleware.js");
 const apiResponse_js_1 = require("./utils/apiResponse.js");
 const app = (0, express_1.default)();
 // Core Middlewares
-app.use((0, cors_1.default)());
+const corsOrigin = process.env.CORS_ORIGIN;
+app.use((0, cors_1.default)(corsOrigin && corsOrigin !== "*"
+    ? { origin: corsOrigin.split(",").map((origin) => origin.trim()) }
+    : undefined));
 app.use(express_1.default.json({ limit: "8mb" }));
 app.use("/uploads", express_1.default.static(upload_service_js_1.UPLOADS_DIR, {
     setHeaders: (res) => {
