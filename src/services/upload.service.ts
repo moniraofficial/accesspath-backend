@@ -1,10 +1,13 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { ApiError } from "../utils/apiError.js";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-export const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
+export const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "accesspath-uploads")
+  : path.resolve(process.cwd(), "uploads");
 
 export interface IUploadResult {
   url: string;

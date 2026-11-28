@@ -93,3 +93,28 @@ Implemented in `src/services/route.service.ts` (`POST /api/v1/routes/discover`):
 - **Routes (`/api/v1/routes`):** `POST /discover`
 - **Uploads (`/api/v1/uploads`):** `POST /` (PNG/JPEG/WebP verified by magic bytes, max 5MB, served at `/uploads/<file>`)
 - **Admin (`/api/v1/admin`):** `GET /users`, `PATCH /users/:id`, `GET /analytics`
+
+---
+
+## Production Deployment on Vercel
+
+The backend is configured for Vercel Serverless Functions via `vercel.json`, `api/index.ts`, and cached MongoDB connections in `src/config/db.ts`.
+
+### Required Vercel Environment Variables
+
+| Variable | Requirement | Notes |
+|---|---|---|
+| `NODE_ENV` | `production` | Enforces strict secret/key length validation |
+| `MONGO_URI` | Required | MongoDB Atlas replica set connection string (ensure Vercel/all-IP network access `0.0.0.0/0` is enabled in Atlas) |
+| `JWT_SECRET` | Required (32+ chars) | Distinct secret for access JWTs |
+| `JWT_REFRESH_SECRET` | Required (32+ chars) | Separate secret for refresh JWTs |
+| `TOKEN_RESPONSE_ENCRYPTION_KEY` | Required (64 hex chars / 32 bytes) | AES-256-GCM key for refresh-token grace envelopes |
+| `JWT_EXPIRES_IN` | Optional (default `15m`) | Access token TTL |
+| `JWT_REFRESH_EXPIRES_IN` | Optional (default `7d`) | Refresh token TTL |
+| `CURRENT_ENCRYPTION_KEY_VERSION` | Optional (default `v1`) | Active encryption key version |
+| `CORS_ORIGIN` | Optional (default `*`) | Comma-separated frontend origins (e.g. `https://accesspath.vercel.app`) |
+
+### Serverless Limitations to Note
+
+- **Uploads (`/api/v1/uploads` & `/uploads/*`)**: Vercel's project directory is read-only, so uploads on Vercel write to `os.tmpdir()` (`/tmp/accesspath-uploads`). Files stored in `/tmp` are ephemeral and not shared across serverless instances; use external object storage (e.g., S3, Cloudinary, or Vercel Blob) for persistent production uploads.
+- **Seeding (`npm run seed`)**: Run `npm run seed` locally or from a one-off runner against your Atlas `MONGO_URI` rather than inside a serverless function.

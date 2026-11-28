@@ -1,22 +1,14 @@
 import "./config/env.js";
 
-import dns from "node:dns";
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
-
-import mongoose from "mongoose";
 import app from "./app.js";
+import { connectToDatabase } from "./config/db.js";
 
 const PORT = process.env.PORT || 5000;
 
-// MongoDB Connection & Server Start
+// MongoDB Connection & Local Server Start
 const connectDBAndStartServer = async (): Promise<void> => {
   try {
-    const mongoUri = process.env.MONGO_URI;
-    if (!mongoUri) {
-      throw new Error("MONGO_URI is missing in .env file");
-    }
-
-    await mongoose.connect(mongoUri);
+    await connectToDatabase();
     console.log("MongoDB Connected");
 
     app.listen(PORT, () => {

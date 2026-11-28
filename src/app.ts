@@ -15,7 +15,14 @@ import { sendResponse } from "./utils/apiResponse.js";
 const app = express();
 
 // Core Middlewares
-app.use(cors());
+const corsOrigin = process.env.CORS_ORIGIN;
+app.use(
+  cors(
+    corsOrigin && corsOrigin !== "*"
+      ? { origin: corsOrigin.split(",").map((origin) => origin.trim()) }
+      : undefined
+  )
+);
 app.use(express.json({ limit: "8mb" }));
 app.use(
   "/uploads",
